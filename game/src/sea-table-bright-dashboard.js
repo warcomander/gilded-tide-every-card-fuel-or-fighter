@@ -165,7 +165,7 @@ export function drawDuel(ctx, state, view, t = 0) {
   }
   ctx.fillStyle = '#22303a'; ctx.font = '700 14px Georgia, serif';
   ctx.fillText(`deck ${state.deck.length} · discard ${state.discard.length}`, 106, 572);
-  ctx.fillText(`relics ${state.relics.length} of 48`, 106, 594);
+  ctx.fillText(`relics ${state.relics.length}/48 · CHAIN ${duel.chainSuit ? duel.chainSuit.toUpperCase() + ' x' + duel.chainCount : '—'} · STORM ${duel.storm}/3`, 106, 594);
   ctx.fillText(`scuttled ${state.ledger.scuttled} · deployed ${state.ledger.deployed}`, 106, 616);
   ctx.font = '900 14px Georgia, serif'; ctx.fillStyle = '#8c6a0e';
   ctx.fillText(`TURN ${duel.turn} · ${duel.portInfo.name}`, 106, 644);

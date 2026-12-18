@@ -5,7 +5,7 @@
 import { LANES } from './lanes-resolve-port-to-starboard.js';
 
 export function rivalTideForTurn(duel) {
-  let tide = Math.min(7, 1 + duel.turn);
+  let tide = Math.min(7, 1 + duel.turn) + (duel.stormDebt || 0); // your scuttles raise the storm that feeds her
   if (duel.captain.traitKind === 'startTide' && duel.turn === 1) tide += duel.captain.traitValue;
   return tide;
 }

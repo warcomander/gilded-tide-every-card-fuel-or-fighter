@@ -103,6 +103,7 @@ export function startPort(state, port = state.port) {
     lanes: [0, 1, 2].map(() => ({ you: null, foe: null })),
     tide: 4, tideMax: 4, turn: 1, shieldYou: 0, shieldFoe: 0,
     holdUsed: false, firstDeployUsed: false, scuttlesThisTurn: 0,
+    chainSuit: null, chainCount: 0, storm: 0, stormDebt: 0,
     intent: null, events: [],
   };
   const duel = state.duel;
@@ -198,12 +199,14 @@ export function deploySelected(state, laneIndex) {
   duel.tide -= cost;
   duel.firstDeployUsed = true;
   state.hand.splice(state.selected, 1);
-  const unit = { ...card, hp: card.hp + (card.keyword === 'ANCHOR' ? relicSum(state, 'anchorHp') : 0) };
+  const chainBonus = duel.chainSuit === card.suit ? duel.chainCount : 0;
+  const unit = { ...card, atk: card.atk + chainBonus, hp: card.hp + (card.keyword === 'ANCHOR' ? relicSum(state, 'anchorHp') : 0) };
+  duel.chainSuit = card.suit; duel.chainCount = chainBonus + 1;
   unit.maxHp = unit.hp;
   duel.lanes[laneIndex].you = unit;
   state.ledger.deployed++;
   state.selected = Math.max(0, Math.min(state.selected, state.hand.length - 1));
-  state.log = `Deployed ${card.name} to ${LANES[laneIndex]} for ${cost} Tide.`;
+  state.log = `Deployed ${card.name} to ${LANES[laneIndex]} for ${cost} Tide${chainBonus ? `, TIDE CHAIN +${chainBonus} ATK` : ''}.`;
   deployEffects(state, 'you', laneIndex, unit);
   checkDuelEnd(state);
   if (state.screen === 'duel') declareCaptainIntent(duel);
@@ -220,6 +223,9 @@ export function scuttleSelected(state) {
   let gained = 1 + relicSum(state, 'scuttleTide') + seaValue(state, 'scuttleTide');
   const wakeTaxed = duel.captain.traitKind === 'wakeTax' && duel.scuttlesThisTurn === 0;
   duel.scuttlesThisTurn++;
+  if (duel.chainSuit === card.suit) duel.chainCount++; else { duel.chainSuit = card.suit; duel.chainCount = 1; }
+  duel.storm++;
+  if (duel.storm >= 3) { duel.storm = 0; duel.stormDebt++; }
   const wake = Math.max(1, card.wake + wakeAmpFor(state));
   let wakeDone = '';
   if (!wakeTaxed) {
@@ -324,7 +330,7 @@ export function endTurn(state) {
     (side, amount) => applyHullDamage(state, side, amount));
   duel.events.push(...foeEvents);
   if (checkDuelEnd(state)) return true;
-  duel.turn++;
+  duel.turn++; duel.chainSuit = null; duel.chainCount = 0;
   duel.tideMax = Math.min(tideCapFor(state), duel.tideMax + 1);
   duel.tide = duel.tideMax;
   duel.holdUsed = false;

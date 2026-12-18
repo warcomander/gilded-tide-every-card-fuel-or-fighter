@@ -41,6 +41,10 @@ export function coverCrisisState(seed = 20261218) {
     makeCardInstance('ebb-gale-storm-cook'),
     makeCardInstance('flow-shell-sail-mender'),
   ];
+  duel.chainSuit = 'ember';
+  duel.chainCount = 2;
+  duel.storm = 2;
+  duel.stormDebt = 1;
   state.selected = 0;
   state.ledger = { deployed: 31, scuttled: 18, wakeHull: 22, drafts: 9, portsCleared: 22, acesScuttled: 2 };
   declareCaptainIntent(duel);

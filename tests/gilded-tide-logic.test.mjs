@@ -130,4 +130,18 @@ while (!['win', 'loss'].includes(s.screen) && guard++ < 2000) {
 assert.ok(['win', 'loss'].includes(s.screen), 'bot reaches an end');
 assert.ok(s.ledger.portsCleared >= 3, `bot clears ports (${s.ledger.portsCleared})`);
 
-console.log(`PASS gilded-tide logic: 216/18/36/48/30 real, scuttle wakes, forecast, draft, win/loss, bot port ${s.port} ${s.screen}`);
+// Tide Chain sequencing + Storm Debt: same-suit plays chain, third scuttle feeds rival tide.
+s = newVoyage(99); startRun(s);
+s.hand = [makeCardInstance('flow-ember-dock-brawler'), makeCardInstance('flow-ember-harpooner'),
+  makeCardInstance('ebb-shell-bilge-rat'), makeCardInstance('ebb-shell-bilge-rat'), makeCardInstance('ebb-shell-bilge-rat')];
+s.duel.tide = 9; s.selected = 0;
+assert.equal(deploySelected(s, 0), true);
+s.selected = 0;
+assert.equal(deploySelected(s, 1), true);
+assert.equal(s.duel.lanes[1].you.atk, 6, 'chain +1 ATK on second ember deploy');
+s.selected = 0; scuttleSelected(s);
+s.selected = 0; scuttleSelected(s);
+s.selected = 0; scuttleSelected(s);
+assert.equal(s.duel.stormDebt, 1, 'third scuttle raises storm debt');
+
+console.log(`PASS gilded-tide logic: 216/18/36/48/30 real, scuttle wakes, forecast, draft, win/loss, chain+storm, bot port ${s.port} ${s.screen}`);
