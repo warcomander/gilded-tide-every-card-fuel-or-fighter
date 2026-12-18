@@ -3,7 +3,8 @@
 // three lanes with units and arrows, your hand split fighter/fuel, and a
 // priced YOUR CALL panel with intent and exact forecast. Depth numbers
 // repeat as HUD strip on every screen.
-import { drawCardFace, drawCaptainPortrait, drawRoleMotif, drawSuitShape, roundRect } from './card-face-fuel-strip-and-fighter.js';
+import { drawCardFace, drawCaptainPortrait, drawRoleMotif, drawNeonPlanet, drawSuitShape, roundRect } from './card-face-fuel-strip-and-fighter.js';
+import { drawNeonScene } from './neon-mythology-creature-art.js';
 import { suitOf } from './72-designs-216-card-forms.js';
 import { LANES } from './lanes-resolve-port-to-starboard.js';
 import { DEPTH, forecastFor, priceTheCall } from './every-card-is-fuel-or-fighter.js';
@@ -11,13 +12,23 @@ import { DEPTH, forecastFor, priceTheCall } from './every-card-is-fuel-or-fighte
 export const DEPTH_STRIP = `${DEPTH.forms} CARD FORMS · ${DEPTH.captains} CAPTAINS · ${DEPTH.ports} PORTS · ${DEPTH.relics} RELICS · ${DEPTH.seaRules} SEA RULES`;
 export function drawHarbourBackdrop(ctx, t = 0) {
   const sky = ctx.createLinearGradient(0, 0, 0, 720);
-  sky.addColorStop(0, '#f7e8c3'); sky.addColorStop(0.42, '#bfe3ea');
-  sky.addColorStop(0.62, '#3d8fa8'); sky.addColorStop(1, '#14586e');
+  sky.addColorStop(0, '#1b0f3d'); sky.addColorStop(0.34, '#3b2a6e');
+  sky.addColorStop(0.55, '#7c3f6e'); sky.addColorStop(0.68, '#14586e'); sky.addColorStop(1, '#06263d');
   ctx.fillStyle = sky; ctx.fillRect(0, 0, 1280, 720);
-  // sun + clouds
-  ctx.fillStyle = '#ffd23e';
-  ctx.beginPath(); ctx.arc(1180, 96, 42, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  // stars, ringed neon planet, crescent moon, clouds
+  ctx.fillStyle = '#ffffff';
+  for (let i = 0; i < 90; i++) {
+    ctx.globalAlpha = 0.3 + ((i * 37) % 65) / 100;
+    ctx.beginPath(); ctx.arc((i * 173) % 1280, 56 + ((i * 97) % 230), i % 7 === 0 ? 2 : 1.2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.save(); ctx.shadowColor = '#ffe259'; ctx.shadowBlur = 18;
+  ctx.fillStyle = '#ffeeb0';
+  ctx.beginPath(); ctx.arc(150, 105, 30, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0; ctx.fillStyle = '#24124d';
+  ctx.beginPath(); ctx.arc(166, 94, 27, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
   for (const [cx, cy, s] of [[180, 92, 46], [520, 70, 36], [880, 104, 52]]) {
     ctx.beginPath();
     ctx.ellipse(cx, cy, s, s * 0.36, 0, 0, Math.PI * 2);
@@ -25,13 +36,17 @@ export function drawHarbourBackdrop(ctx, t = 0) {
     ctx.fill();
   }
   // distant port skyline + lighthouse
-  ctx.fillStyle = 'rgba(34,64,84,0.55)';
+  ctx.fillStyle = 'rgba(10,16,38,0.82)';
   const roofs = [40, 90, 150, 230, 320, 430, 540, 660, 770, 880, 990, 1100];
   roofs.forEach((x, i) => {
     const h = 54 + ((i * 37) % 70);
     ctx.fillRect(x, 300 - h, 64, h);
     ctx.beginPath(); ctx.moveTo(x - 6, 300 - h); ctx.lineTo(x + 32, 300 - h - 26); ctx.lineTo(x + 70, 300 - h); ctx.fill();
   });
+  ctx.fillStyle = '#ffe259';
+  roofs.forEach((x, i) => { for (let wy = 0; wy < 3; wy++) for (let wx = 0; wx < 3; wx++) {
+    if ((i * 7 + wy * 3 + wx) % 3) ctx.fillRect(x + 10 + wx * 18, 300 - (54 + ((i * 37) % 70)) + 18 + wy * 22, 7, 9);
+  } });
   ctx.fillStyle = '#f4e3bb'; ctx.fillRect(1216, 150, 30, 150);
   ctx.fillStyle = '#b42318'; ctx.fillRect(1216, 180, 30, 22); ctx.fillRect(1216, 226, 30, 22);
   ctx.fillStyle = 'rgba(255,210,62,0.35)';
@@ -97,20 +112,25 @@ function drawUnitTile(ctx, unit, x, y, w, h, foe) {
   ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   ctx.lineWidth = 4; ctx.strokeStyle = foe ? '#b42318' : '#0d7a6a'; ctx.stroke();
   ctx.save();
-  roundRect(ctx, x + 6, y + 6, 54, h - 12, 8); ctx.clip();
-  const sea = ctx.createLinearGradient(x, y, x, y + h);
-  sea.addColorStop(0, '#bfe6f2'); sea.addColorStop(0.6, '#eaf6ee'); sea.addColorStop(0.61, '#2e7fa8'); sea.addColorStop(1, '#1668b4');
-  ctx.fillStyle = sea; ctx.fillRect(x + 6, y + 6, 54, h - 12);
-  drawRoleMotif(ctx, unit.role, x + 33, y + h / 2, 24, suit.color);
+  roundRect(ctx, x + 6, y + 6, 58, h - 12, 8); ctx.clip();
+  drawNeonScene(ctx, x + 6, y + 6, 58, h - 12, unit.suit, unit.name);
+  drawRoleMotif(ctx, unit.role, x + 35, y + h / 2, 25, suit.color);
   ctx.restore();
   drawSuitShape(ctx, suit.shape, x + 15, y + 15, 8, suit.color);
   ctx.fillStyle = '#22303a'; ctx.textAlign = 'left';
-  ctx.font = '900 14.5px Georgia, serif';
-  wrapText(ctx, unit.name, x + 66, y + 24, w - 132, 17, 2);
-  ctx.font = '900 13px Georgia, serif'; ctx.fillStyle = suit.color;
-  ctx.fillText(unit.keyword, x + 66, y + h - 12);
+  const words = unit.name.split(' ');
+  ctx.font = '900 12.5px Georgia, serif';
+  ctx.fillText(words.slice(0, 2).join(' '), x + 70, y + 22);
+  let roleSize = 11.5;
+  ctx.font = `900 ${roleSize}px Georgia, serif`;
+  while (ctx.measureText(words.slice(2).join(' ')).width > 62 && roleSize > 8) {
+    roleSize -= 0.5; ctx.font = `900 ${roleSize}px Georgia, serif`;
+  }
+  ctx.fillText(words.slice(2).join(' '), x + 70, y + 38);
+  ctx.font = '900 11px Georgia, serif'; ctx.fillStyle = suit.color;
+  ctx.fillText(unit.keyword, x + 70, y + h - 12);
   ctx.textAlign = 'right';
-  ctx.font = '900 21px Georgia, serif';
+  ctx.font = '900 18px Georgia, serif';
   ctx.fillStyle = '#b42318'; ctx.fillText(`ATK ${unit.atk}`, x + w - 10, y + 34);
   ctx.fillStyle = unit.hp <= 2 ? '#b42318' : '#0d7a6a';
   ctx.fillText(`HP ${unit.hp}`, x + w - 10, y + 64);
@@ -164,15 +184,19 @@ export function drawDuel(ctx, state, view, t = 0) {
     ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
   }
   ctx.fillStyle = '#22303a'; ctx.font = '700 14px Georgia, serif';
-  ctx.fillText(`deck ${state.deck.length} · discard ${state.discard.length}`, 106, 572);
-  ctx.fillText(`relics ${state.relics.length}/48 · CHAIN ${duel.chainSuit ? duel.chainSuit.toUpperCase() + ' x' + duel.chainCount : '—'} · STORM ${duel.storm}/3`, 106, 594);
-  ctx.fillText(`scuttled ${state.ledger.scuttled} · deployed ${state.ledger.deployed}`, 106, 616);
+  ctx.font = '700 13.5px Georgia, serif';
+  ctx.fillText(`deck ${state.deck.length} · discard ${state.discard.length}`, 106, 568);
+  ctx.fillText(`relics ${state.relics.length}/48 · STORM ${duel.storm}/3`, 106, 588);
+  ctx.fillText(`CHAIN ${duel.chainSuit ? duel.chainSuit.toUpperCase() + ' x' + duel.chainCount : '—'} · scuttled ${state.ledger.scuttled}`, 106, 608);
+  ctx.fillText(`deployed ${state.ledger.deployed}`, 106, 628);
   ctx.font = '900 14px Georgia, serif'; ctx.fillStyle = '#8c6a0e';
   ctx.fillText(`TURN ${duel.turn} · ${duel.portInfo.name}`, 106, 644);
   // rival hand face-up
-  ctx.fillStyle = '#123a4a'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left';
   ctx.font = '900 16px Georgia, serif';
+  ctx.shadowColor = 'rgba(6,10,30,0.9)'; ctx.shadowBlur = 6;
   ctx.fillText(`${duel.captain.name}'S HAND — FACE-UP, READ IT AND COUNTER`, 216, 80);
+  ctx.shadowBlur = 0;
   duel.rivalHand.slice(0, 5).forEach((card, i) => {
     drawCardFace(ctx, card, 216 + i * 112, 88, 104, 128, { flat: true });
   });
@@ -182,7 +206,8 @@ export function drawDuel(ctx, state, view, t = 0) {
     roundRect(ctx, x, 88, 68, 128, 10);
     ctx.fillStyle = i ? '#8c2f12' : '#1668b4'; ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = '#f4e3bb'; ctx.stroke();
-    drawSuitShape(ctx, i ? 'flame' : 'crest', x + 34, 140, 22, '#f4e3bb');
+    drawNeonPlanet(ctx, x + 34, 138, 20, i ? '#fda4af' : '#a5f3fc', i ? '#be123c' : '#0369a1', '#ffe259');
+    drawSuitShape(ctx, i ? 'flame' : 'crest', x + 34, 138, 10, '#ffffff');
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
     ctx.font = '900 12px Georgia, serif';
     ctx.fillText(i ? 'RIVAL' : 'YOUR', x + 34, 190);

@@ -1,7 +1,7 @@
 // Title + 36-port voyage map, draft-rare-or-repair, and win/loss screens
 // with the voyage ledger. Every screen repeats the depth strip, so the
 // numbers in the title are visible proof on each screenshot.
-import { drawCardFace, drawCaptainPortrait, roundRect } from './card-face-fuel-strip-and-fighter.js';
+import { drawCardFace, drawCaptainPortrait, drawRoleMotif, drawNeonPlanet, roundRect } from './card-face-fuel-strip-and-fighter.js';
 import { drawBanner, drawDepthStrip, drawHarbourBackdrop } from './sea-table-bright-dashboard.js';
 import { VOYAGE_PORTS } from './36-ports-48-relics-30-sea-rules.js';
 import { CAPTAINS } from './18-captains-who-read-your-tide.js';
@@ -85,9 +85,9 @@ export function drawTitleAndVoyageMap(ctx, state, view, t = 0) {
       ctx.fillText(port.name, x, y + 42);
     }
   });
-  drawCaptainPortrait(ctx, CAPTAINS[17], 1172, 600, 40);
+  drawCaptainPortrait(ctx, CAPTAINS[17], 1198, 622, 30);
   ctx.fillStyle = '#8c6a0e'; ctx.font = '900 16px Georgia, serif'; ctx.textAlign = 'right';
-  ctx.fillText('THE GILDED ADMIRAL waits', 1120, 606);
+  ctx.fillText('THE GILDED ADMIRAL waits', 1160, 628);
   drawDepthStrip(ctx);
 }
 export function drawDraftAndLedger(ctx, state, view, t = 0) {
@@ -109,6 +109,9 @@ export function drawDraftAndLedger(ctx, state, view, t = 0) {
   }
   ctx.fillStyle = '#22303a'; ctx.font = '700 17px Georgia, serif';
   wrap(ctx, state.log, 64, 566, 820, 24, 3);
+  // mythology crew parade fills the panel foot
+  [['CABIN SPARK', 170], ['ROPEHAND', 360], ['GULL CALLER', 550], ['KEEL BREAKER', 740]]
+    .forEach(([role, px]) => drawRoleMotif(ctx, role, px, 614, 28, '#7c3aed'));
   // ledger right
   panel(ctx, 944, 74, 300, 592);
   ctx.fillStyle = '#8c2f12'; ctx.font = '900 25px Georgia, serif'; ctx.textAlign = 'left';
@@ -131,6 +134,7 @@ export function drawDraftAndLedger(ctx, state, view, t = 0) {
   ctx.font = '700 14.5px Georgia, serif'; ctx.fillStyle = '#22303a';
   if (!state.relics.length) ctx.fillText('none yet — draft one instead of a card', 970, 540);
   state.relics.slice(-5).forEach((relic, i) => wrap(ctx, `✦ ${relic.name}`, 970, 540 + i * 24, 252, 20, 1));
+  drawNeonPlanet(ctx, 1094, 612, 28, '#f0abfc', '#7c3aed', '#7df9ff');
   drawDepthStrip(ctx);
 }
 function drawEndPanel(ctx, state, x, won) {
@@ -151,6 +155,7 @@ function drawEndPanel(ctx, state, x, won) {
     `wake hull damage ${state.ledger.wakeHull} · relics ${state.relics.length} of 48`,
   ];
   rows.forEach((row, i) => ctx.fillText(row, x + 290, 478 + i * 32));
+  drawRoleMotif(ctx, won ? 'GILDED ADMIRAL' : 'ROPEHAND', x + 290, 588, 32, won ? '#d97706' : '#7c3aed');
 }
 export function drawWinAndLossScreens(ctx, state, view, t = 0) {
   view.hits = [];
