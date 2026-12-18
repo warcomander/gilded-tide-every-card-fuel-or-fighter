@@ -3,7 +3,7 @@
 // three lanes with units and arrows, your hand split fighter/fuel, and a
 // priced YOUR CALL panel with intent and exact forecast. Depth numbers
 // repeat as HUD strip on every screen.
-import { drawCardFace, drawCaptainPortrait, drawSuitShape, roundRect } from './card-face-fuel-strip-and-fighter.js';
+import { drawCardFace, drawCaptainPortrait, drawRoleMotif, drawSuitShape, roundRect } from './card-face-fuel-strip-and-fighter.js';
 import { suitOf } from './72-designs-216-card-forms.js';
 import { LANES } from './lanes-resolve-port-to-starboard.js';
 import { DEPTH, forecastFor, priceTheCall } from './every-card-is-fuel-or-fighter.js';
@@ -96,7 +96,14 @@ function drawUnitTile(ctx, unit, x, y, w, h, foe) {
   ctx.fillStyle = suit.soft; ctx.fill();
   ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   ctx.lineWidth = 4; ctx.strokeStyle = foe ? '#b42318' : '#0d7a6a'; ctx.stroke();
-  drawSuitShape(ctx, suit.shape, x + 34, y + h / 2, 24, suit.color);
+  ctx.save();
+  roundRect(ctx, x + 6, y + 6, 54, h - 12, 8); ctx.clip();
+  const sea = ctx.createLinearGradient(x, y, x, y + h);
+  sea.addColorStop(0, '#bfe6f2'); sea.addColorStop(0.6, '#eaf6ee'); sea.addColorStop(0.61, '#2e7fa8'); sea.addColorStop(1, '#1668b4');
+  ctx.fillStyle = sea; ctx.fillRect(x + 6, y + 6, 54, h - 12);
+  drawRoleMotif(ctx, unit.role, x + 33, y + h / 2, 24, suit.color);
+  ctx.restore();
+  drawSuitShape(ctx, suit.shape, x + 15, y + 15, 8, suit.color);
   ctx.fillStyle = '#22303a'; ctx.textAlign = 'left';
   ctx.font = '900 14.5px Georgia, serif';
   wrapText(ctx, unit.name, x + 66, y + 24, w - 132, 17, 2);
